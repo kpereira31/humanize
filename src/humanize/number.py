@@ -536,6 +536,14 @@ def clamp(
     raise ValueError(msg)
 
 
+def _get_metric_prefix(exponent: int) -> str:
+    """Return the metric SI prefix for the given exponent."""
+    if exponent >= 3:
+        return "kMGTPEZYRQ"[exponent // 3 - 1]
+    if exponent < 0:
+        return "mμnpfazyrq"[(-exponent - 1) // 3]
+    return ""
+
 def metric(value: float, unit: str = "", precision: int = 3) -> str:
     """Return a value with a metric SI unit-prefix appended.
 
@@ -599,12 +607,8 @@ def metric(value: float, unit: str = "", precision: int = 3) -> str:
         value /= 10 ** (new_bucket - old_bucket)
         digits = int(max(0, precision - exponent % 3 - 1))
 
-    if exponent >= 3:
-        ordinal_ = "kMGTPEZYRQ"[exponent // 3 - 1]
-    elif exponent < 0:
-        ordinal_ = "mμnpfazyrq"[(-exponent - 1) // 3]
-    else:
-        ordinal_ = ""
+    ordinal_ = _get_metric_prefix(exponent)
+
     value_ = format(value, f".{digits}f")
     if not (unit or ordinal_) or unit in ("°", "′", "″"):
         space = ""
