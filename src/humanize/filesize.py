@@ -99,15 +99,15 @@ def naturalsize(
 
     from math import log
 
-    exp = int(min(log(abs_bytes, base), len(suffix)))
+    suffix_exponent = int(min(log(abs_bytes, base), len(suffix)))
     # The suffix is chosen from the unrounded byte count, but `format` rounds the
     # mantissa afterward; rounding can push it up to `base` (e.g. 999999 is
     # 999.999 kB, which formats to "1000.0 kB"). When that happens and a larger
     # suffix is available, step up one suffix so the result reads "1.0 MB".
-    if exp < len(suffix):
-        rounded_size = abs(float(format % (abs_bytes / (base**exp))))
+    if suffix_exponent < len(suffix):
+        rounded_size = abs(float(format % (abs_bytes / (base**suffix_exponent))))
         if rounded_size >= base:
-            exp += 1
+            suffix_exponent += 1
     space = "" if gnu else " "
-    ret: str = format % (bytes_ / (base**exp)) + space + _(suffix[exp - 1])
+    ret: str = format % (bytes_ / (base**suffix_exponent)) + space + _(suffix[suffix_exponent - 1])
     return ret
